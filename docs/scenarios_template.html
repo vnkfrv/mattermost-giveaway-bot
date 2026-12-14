@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бот розыгрышей: сценарии</title>
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--text:#1e2228;--muted:#69707d;--line:#e1e4e9;--accent:#1c58d9;--accent-bg:#e9f0ff;
+--me:#e6f4ea;--me-line:#b9dfc3;--code:#eef0f3;--danger:#c93c40;--good:#1f8f4e;--note:#fff8e1;--note-line:#ead9a0;--att:#fafbfc;
+--eph:#f6f7fb;--upd:#f3f0ff;--upd-line:#cfc4f5;--mention:#1c58d9;--mention-bg:#e9f0ff;--quote:#c9ced6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171b;--panel:#1e2126;--text:#e5e7ea;--muted:#9aa1ac;
+--line:#30343c;--accent:#7aa2ff;--accent-bg:#232c40;--me:#1d3024;--me-line:#2f5139;--code:#2a2e36;--danger:#ef6b6f;--good:#4cc27e;
+--note:#2e2a1c;--note-line:#55492a;--att:#23262c;--eph:#22252c;--upd:#262238;--upd-line:#463d6e;--mention:#8fb1ff;
+--mention-bg:#25304a;--quote:#4a505b}}
+:root[data-theme="dark"]{--bg:#15171b;--panel:#1e2126;--text:#e5e7ea;--muted:#9aa1ac;--line:#30343c;--accent:#7aa2ff;
+--accent-bg:#232c40;--me:#1d3024;--me-line:#2f5139;--code:#2a2e36;--danger:#ef6b6f;--good:#4cc27e;--note:#2e2a1c;
+--note-line:#55492a;--att:#23262c;--eph:#22252c;--upd:#262238;--upd-line:#463d6e;--mention:#8fb1ff;--mention-bg:#25304a;--quote:#4a505b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:840px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:22px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.legend b{color:var(--text);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.panel h3{font-size:14px;margin:0 0 10px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.st{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--att);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.arr{color:var(--muted)}
+.branches{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.branches .st{color:var(--text)}
+details.rules summary{cursor:pointer;font-weight:600}
+.rules table{border-collapse:collapse;width:100%;margin-top:8px;font-size:13px}
+.rules td{border-top:1px solid var(--line);padding:5px 8px 5px 0;vertical-align:top}
+.rules td:first-child{white-space:nowrap;font-weight:600;padding-right:14px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:14px}
+.tab{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab-intro{color:var(--muted);margin:0 0 12px;font-size:13px}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 18px;columns:2;column-gap:28px}
+.toc-g{break-inside:avoid;margin:0 0 8px}
+.toc-g h4{margin:0 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.toc ol{margin:0;padding-left:22px}
+.toc li{margin:1px 0}
+.toc a{color:var(--accent);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+@media (max-width:640px){.toc{columns:1}}
+.group-h{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:22px 0 8px}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;margin:0 0 16px;scroll-margin-top:64px}
+.scene h2{font-size:16px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.num{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--accent-bg);color:var(--accent);font-size:13px;font-weight:700}
+.when{color:var(--muted);margin:0 0 12px 34px;font-size:13px}
+@media (max-width:520px){.when{margin-left:0}}
+.chat{display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.ava{flex:none;width:32px;height:32px;border-radius:8px;background:#7a5cc7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.body{min-width:0;flex:1}
+.who{font-weight:700;margin-bottom:2px}
+.tag{font-size:10px;font-weight:700;background:var(--code);color:var(--muted);padding:1px 5px;border-radius:4px;margin-left:5px;vertical-align:1px}
+.only{font-weight:400;color:var(--muted);font-size:12px;margin-left:8px}
+.text{overflow-wrap:anywhere}
+.text blockquote{margin:4px 0;padding:2px 0 2px 12px;border-left:3px solid var(--quote);color:var(--text)}
+.mention{color:var(--mention);background:var(--mention-bg);border-radius:4px;padding:0 2px}
+.chan,.link{color:var(--mention)}
+.link{text-decoration:underline;text-underline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;background:var(--att)}
+.card{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;background:var(--att)}
+.card .btns{margin-top:8px;padding:0;border:0;background:none}
+.reply{margin:2px 0 6px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--att);font-size:13px;min-width:0}
+.reply-who{color:var(--muted);font-size:12px}
+.reply-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-block;border:1px solid var(--line);color:var(--text);background:var(--panel);border-radius:6px;padding:4px 10px;font-weight:600;font-size:13px}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.pic{display:block;margin-top:8px;width:320px;max-width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+.file{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1px solid var(--line);background:var(--att);border-radius:6px;padding:5px 10px;font-size:13px}
+.csv{margin-top:6px;overflow-x:auto;max-width:100%}
+.csv table{border-collapse:collapse;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.csv td{border:1px solid var(--line);padding:2px 8px;white-space:nowrap}
+.csv tr:first-child td{background:var(--code);font-weight:600}
+.csv td.more{color:var(--muted);font-family:inherit}
+.me{justify-content:flex-end}
+.bubble{background:var(--me);border:1px solid var(--me-line);border-radius:12px 12px 2px 12px;padding:6px 10px;max-width:80%;font-size:13px}
+.bubble b{font-weight:600}
+.note{background:var(--note);border:1px solid var(--note-line);border-radius:8px;padding:6px 10px;font-size:13px;margin-left:42px}
+.eph .body{background:var(--eph);border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
+.upd{margin-left:42px;border:1px solid var(--upd-line);background:var(--upd);border-radius:10px;padding:8px 10px}
+.upd-cap{color:var(--muted);font-size:12px;margin-bottom:6px}
+.upd .msg{margin-left:0}
+.thread{margin-left:42px;border-left:2px solid var(--line);padding-left:12px;display:flex;flex-direction:column;gap:10px}
+.th-cap{color:var(--muted);font-size:12px}
+@media (max-width:520px){.note,.upd,.thread{margin-left:0}.bubble{max-width:92%}}
+.foot{color:var(--muted);font-size:12px;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Бот розыгрышей: сценарии</h1>
+  <p class="lead">Что видит организатор в личке с ботом и что видят участники в канале — по порядку. Тексты, кнопки и файлы сняты с настоящего кода бота, прогнанного на тестовом Mattermost; имена, каналы и даты вымышлены. «Сейчас» в примерах — <b>__NOW__ МСК</b>, дальше часы идут вперёд вместе с сюжетом.</p>
+  <div class="legend">
+    <span><b>Серая строка</b> под заголовком — когда и почему</span>
+    <span><b>Зелёная реплика справа</b> — действие человека</span>
+    <span><b>Пунктир</b> — ответ видит только нажавший</span>
+    <span><b>Сиреневая рамка</b> — бот изменил уже отправленное сообщение</span>
+    <span><b>Кнопки</b> здесь не нажимаются</span>
+  </div>
+  <div class="panel">
+    <h3>Путь конкурса</h3>
+    <div class="flow" id="flow"></div>
+    <ul class="branches" id="branches"></ul>
+  </div>
+  <div class="panel"><details class="rules"><summary>Правила и ограничения</summary><table id="rules"></table></details></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="dm"></button>
+    <button class="tab" role="tab" data-tab="channel"></button>
+  </div>
+  <div id="view"></div>
+  <p class="foot">Сформировано __DATE__ генератором по коду mattermost-giveaway-bot.</p>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function(){
+  var DATA = JSON.parse(document.getElementById('data').textContent);
+  var BANNER = '__BANNER__';
+  var NAMES = {dm:'Личные сообщения', channel:'Канал'};
+  var INTRO = {
+    dm:'Переписка организатора @a.smirnova с ботом @giveawaybot: создание конкурса, список своих конкурсов и все уведомления, которые бот присылает сам.',
+    channel:'Канал «Маркетинг»: бот в нём состоит, @a.smirnova — администратор. Здесь бот публикует анонс и итоги; на «Я участвую!» отвечает нажавшему в личку.'
+  };
+  var ME = {dm:'Организатор'};
+  var TAB = 'dm';
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function inline(s){
+    s = s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\\\*/g,'*');
+    s = s.replace(/\[([^\]]+)\]\(https?:\/\/[^)\s]+\)/g,'<span class="link">$1</span>');
+    s = s.replace(/(https?:\/\/[^\s<]+?)([.,;)]?(?=\s|$))/g,'<span class="link">$1</span>$2');
+    s = s.replace(/(^|[\s(«,])@([a-z0-9][a-z0-9._-]*[a-z0-9])/gi,'$1<span class="mention">@$2</span>');
+    s = s.replace(/(^|[\s(«])~([a-z0-9][a-z0-9_-]*)/gi,'$1<span class="chan">~$2</span>');
+    s = s.replace(/^_(.+)_$/,'<i>$1</i>');
+    return s;
+  }
+  function md(text){
+    var lines = esc(text).split('\n'), out = [], quote = [];
+    function flush(){ if(quote.length){ out.push('<blockquote>'+quote.join('<br>')+'</blockquote>'); quote = []; } }
+    lines.forEach(function(l){
+      var m = l.match(/^&gt; ?(.*)$/);
+      if(m){ quote.push(inline(m[1])); return; }
+      flush(); out.push(inline(l)+'<br>');
+    });
+    flush();
+    return out.join('').replace(/<br>$/,'').replace(/<br>(<blockquote>)/g,'$1').replace(/(<\/blockquote>)<br>/g,'$1');
+  }
+  function btn(a){
+    var cls = a.st==='good'?' good':a.st==='primary'?' primary':a.st==='danger'?' danger':'';
+    return '<span class="btn'+cls+'">'+esc(a.n)+'</span>';
+  }
+  function csv(t){
+    var lines = t.replace(/\s+$/,'').split(/\r?\n/), shown = lines.slice(0, 7), cols = lines[0].split(';').length;
+    var rows = shown.map(function(r){
+      return '<tr>'+r.split(';').map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';});
+    if(lines.length > shown.length) rows.push('<tr><td class="more" colspan="'+cols+'">… ещё '+(lines.length-shown.length)+' строк</td></tr>');
+    return '<div class="csv"><table>'+rows.join('')+'</table></div>';
+  }
+  function content(it){
+    var h = '';
+    if(it.reply) h += '<div class="reply"><div class="reply-who">↩ giveawaybot</div><div class="reply-text">'+esc(it.reply)+'</div></div>';
+    if(it.text) h += '<div class="text">'+md(it.text)+'</div>';
+    if(it.card) h += '<div class="card"><div class="text">'+md(it.card)+'</div>'
+      + (it.buttons ? '<div class="btns">'+it.buttons.map(btn).join('')+'</div>' : '') + '</div>';
+    else if(it.buttons) h += '<div class="btns">'+it.buttons.map(btn).join('')+'</div>';
+    if(it.image) h += '<img class="pic" src="'+BANNER+'" alt="Картинка анонса" width="640" height="260">';
+    (it.files||[]).forEach(function(f){
+      h += '<div><span class="file">📄 '+esc(f.name)+'</span></div>';
+      if(f.csv) h += csv(f.csv);
+    });
+    return h;
+  }
+  function bot(it, eph){
+    return '<div class="msg'+(eph?' eph':'')+'"><div class="ava" aria-hidden="true">🎁</div><div class="body"><div class="who">giveawaybot<span class="tag">БОТ</span>'
+      + (eph?'<span class="only">(видно только вам)</span>':'')+'</div>'+content(it)+'</div></div>';
+  }
+  function item(it){
+    switch(it.kind){
+      case 'me':
+        var who = it.who ? '@'+it.who : ME[TAB] || 'Участник';
+        return '<div class="msg me"><div class="bubble"><b>'+esc(who)+'</b> '+esc(it.text)+'</div></div>';
+      case 'note': return '<div class="note">'+md(it.text)+'</div>';
+      case 'eph': return bot(it, true);
+      case 'upd': return '<div class="upd"><div class="upd-cap">↻ '+esc(it.cap)+'</div>'+bot(it)+'</div>';
+      case 'thread': return '<div class="thread"><div class="th-cap">в треде под сообщением</div>'+it.items.map(item).join('')+'</div>';
+      default: return bot(it);
+    }
+  }
+  function groups(scenes){
+    var out = [];
+    scenes.forEach(function(s,i){
+      if(!out.length || out[out.length-1].name !== s.group) out.push({name:s.group, list:[]});
+      out[out.length-1].list.push({s:s, n:i+1});
+    });
+    return out;
+  }
+  function render(tab){
+    TAB = tab;
+    var gs = groups(DATA[tab]);
+    var h = '<p class="tab-intro">'+md(INTRO[tab])+'</p><nav class="toc">';
+    gs.forEach(function(g){
+      h += '<div class="toc-g"><h4>'+esc(g.name)+'</h4><ol start="'+g.list[0].n+'">'
+        + g.list.map(function(x){return '<li><a href="#'+tab+'-'+x.n+'">'+esc(x.s.title)+'</a></li>';}).join('')+'</ol></div>';
+    });
+    h += '</nav>';
+    gs.forEach(function(g){
+      h += '<div class="group-h">'+esc(g.name)+'</div>';
+      g.list.forEach(function(x){
+        h += '<section class="scene" id="'+tab+'-'+x.n+'"><h2><span class="num">'+x.n+'</span><span>'+esc(x.s.title)+'</span></h2>'
+          + '<p class="when">'+esc(x.s.when)+'</p><div class="chat">'+x.s.items.map(item).join('')+'</div></section>';
+      });
+    });
+    return h;
+  }
+  function st(key){ var v = DATA.status[key]; return '<span class="st">'+v[0]+' '+esc(v[1])+'</span>'; }
+  document.getElementById('flow').innerHTML = ['<span class="st">📝 анкета в ЛС</span>', st('scheduled'), st('active'), st('drawing'), st('finished')]
+    .join('<span class="arr">→</span>');
+  document.getElementById('branches').innerHTML =
+    '<li>'+st('scheduled')+' <span class="arr">→</span> '+st('cancelled')+' — организатор отменил до публикации анонса</li>'
+    + '<li>'+st('scheduled')+' <span class="arr">→</span> '+st('failed')+' — бот так и не получил доступ к каналу до окончания</li>'
+    + '<li>«Опубликовать сразу»: анкета <span class="arr">→</span> '+st('active')+' в момент подтверждения</li>';
+  document.getElementById('rules').innerHTML = DATA.rules.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>';}).join('');
+  function show(tab){
+    document.getElementById('view').innerHTML = render(tab);
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){ b.setAttribute('aria-selected', String(b.dataset.tab===tab)); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(b){
+    b.textContent = NAMES[b.dataset.tab]+' · '+DATA[b.dataset.tab].length;
+    b.addEventListener('click', function(){ show(b.dataset.tab); window.scrollTo(0,0); });
+  });
+  // ссылка вида …#channel или …#dm-5 сразу открывает нужную вкладку (и сценарий)
+  var hash = (window.location && window.location.hash || '').slice(1);
+  show(hash.indexOf('channel') === 0 ? 'channel' : 'dm');
+  var target = hash && document.getElementById(hash);
+  if (target && target.scrollIntoView) target.scrollIntoView();
+})();
+</script>
+</body>
+</html>

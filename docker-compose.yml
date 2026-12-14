@@ -1,0 +1,37 @@
+services:
+  # --- Бот розыгрышей: один контейнер, SQLite и картинки — в томе ./data ---
+  giveaway-bot:
+    image: mm-giveaway-nikiforov:latest
+    build:
+      context: .
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.org}
+    container_name: mm-giveaway-bot
+    # Всё состояние в БД: после перезапуска бот продолжает с того же места
+    # (публикации, итоги, напоминания). Запускать строго ОДИН экземпляр.
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Внутри контейнера пути фиксированы: том ./data смонтирован в /app/data.
+      DB_PATH: /app/data/giveaway.db
+      IMAGES_DIR: /app/data/images
+    ports:
+      - "${BOT_HOST_PORT:-8088}:${BUTTON_PORT:-8081}"
+    volumes:
+      - ./data:/app/data
+    # Даём боту дописать начатое (публикацию, итоги) при docker compose down/restart.
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    # Health-check по /health (порт внутри контейнера). На статус влияет, рестарт не форсит.
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:${BUTTON_PORT:-8081}/health', timeout=3)\" || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
